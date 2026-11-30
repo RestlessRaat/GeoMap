@@ -1,0 +1,7 @@
+{
+  "name": "geoclue-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.cjs" },
+  "dependencies": { "leaflet": "1.9.4", "fflate": "0.8.2" }
+}

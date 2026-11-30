@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图寻手记 · 世界地图</title>
+<link rel="stylesheet" href="./categories.css">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-mark" data-icon="atlas"></span><strong>图寻手记</strong></div>
+  <nav aria-label="主导航"><button id="all-tab" aria-pressed="true"><i data-icon="globe"></i>世界地图</button><button id="notes-tab" aria-pressed="false"><i data-icon="book"></i>我的笔记</button></nav>
+  <label class="type-picker"><span>线索类型</span><select id="category" aria-label="线索类型" disabled></select></label>
+  <div class="backup-wrap"><button id="backup" aria-expanded="false"><i data-icon="archive"></i>备份<i data-icon="down"></i></button>
+  <div id="backup-menu" class="menu" hidden><button id="export">导出全部笔记 (.zip)</button><button id="import">从备份恢复…</button></div></div>
+</header>
+<main>
+<aside id="index">
+  <div class="index-head"><h1 id="index-title">国家索引</h1><p id="index-hint">选择一个国家，打开你的线索画布。</p>
+  <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索国家或地区" aria-label="搜索国家或地区"></label>
+  <div class="filter"><i data-icon="layers"></i><select id="region" aria-label="洲筛选"><option value="">全部大洲</option></select><i data-icon="down"></i></div></div>
+  <div class="list-caption"><span id="list-caption">国家和地区</span><span id="count"></span></div>
+  <div id="countries"></div>
+  <div class="index-foot"><span class="status-dot"></span>本机笔记库<span id="note-count"></span></div>
+</aside>
+<div id="map-area">
+  <div id="map" aria-label="可交互的世界地图"></div>
+  <div class="map-title"><span class="map-glyph" data-icon="globe"></span><div><h2>世界地图</h2><span id="map-context">全球视野</span></div></div>
+  <div class="compass" aria-hidden="true"><b>N</b><svg viewBox="0 0 24 36"><path fill="#315b52" d="M12 1 20 30 12 23Z"/><path fill="#fafcf5" stroke="#315b52" d="M12 1 4 30 12 23Z"/></svg></div>
+  <div class="map-controls"><button id="zoom-in" title="放大地图" aria-label="放大地图">+</button><button id="zoom-out" title="缩小地图" aria-label="缩小地图">−</button><button id="home" title="返回世界全图" aria-label="返回世界全图"><i data-icon="fit"></i></button></div>
+  <div class="legend"><span><b></b>未记录</span><span><b></b>已有线索</span><span><b></b>当前选中</span><span><b style="background:#a44929;border:1px solid white;border-radius:50%"></b>首都</span></div>
+</div>
+<section id="notebook" data-mode="view" hidden aria-label="国家线索画布">
+  <div class="book-head"><div><h2 id="book-name"></h2><span id="save-state" role="status"></span></div><div class="actions"><button id="book-mode" aria-controls="book-tools">编辑</button><button id="expand" title="展开画布" aria-label="展开画布"><i data-icon="expand"></i></button><button id="close" title="关闭笔记" aria-label="关闭笔记"><i data-icon="close"></i></button></div></div>
+  <div id="book-tools" class="book-tools" hidden><button id="add-image"><i data-icon="image"></i>图片</button><button id="add-text"><i data-icon="text"></i>文字</button><button id="bold" aria-pressed="false" title="加粗选中文字（Ctrl+B）" disabled>加粗</button><span class="divider"></span><button id="undo" aria-label="撤销" title="撤销"><i data-icon="undo"></i></button><button id="redo" aria-label="重做" title="重做"><i data-icon="redo"></i></button></div>
+  <div id="board" tabindex="0" aria-label="无限画布"><div id="world"></div><div class="empty-board"><i data-icon="book"></i><strong>从第一条线索开始</strong><span id="empty-board-hint">点击「编辑」添加线索</span></div></div>
+  <div class="canvas-bottom"><div id="selection-tools" hidden><button id="set-cover" hidden>设为地图代表图</button><button id="front">置顶</button><button id="back">置底</button><button id="delete">删除</button></div><span id="level"></span><button id="fit">查看全部</button></div>
+</section>
+</main>
+<div id="message" role="status" hidden></div>
+<input id="images" type="file" accept="image/*" multiple hidden><input id="restore" type="file" accept=".zip" hidden>
+<script src="./vendor/leaflet.js"></script><script src="./vendor/fflate.js"></script><script type="module" src="./app.js"></script>
+</body></html>
