@@ -22,9 +22,6 @@ const defaults = [{id:'pole',name:'电线杆'}, {id:'bollard',name:'道路桩'},
 const legacyTypes = () => [{id:'legacy',name:'未分类'}, ...defaults];
 export let categories = defaults;
 export const bookKey = (category,country) => category + '/' + country;
-export function coverOf(book) {
-  return book?.items.find(i=>i.type==='image' && i.cover) || book?.items.find(i=>i.type==='image');
-}
 export async function initialize() {
   const opening = indexedDB.open('geoclue-atlas',2);
   opening.onblocked = () => window.dispatchEvent(new CustomEvent('notice',{detail:'请关闭其他旧版地图标签页，以完成笔记升级'}));

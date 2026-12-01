@@ -1,4 +1,4 @@
-import {library,newBook,save,status,coverOf,createDecodedImage,sanitizeNoteHtml} from './library.js';
+import {library,newBook,save,status,createDecodedImage,sanitizeNoteHtml} from './library.js';
 const $ = id => document.getElementById(id);
 const notebook = $('notebook'), board = $('board'), world = $('world');
 let id = null, book, selected, editing, gesture;
@@ -22,11 +22,7 @@ function updateTools() {
   const history = historyFor(id);
   $('undo').disabled = !history.past.length; $('redo').disabled = !history.future.length;
   $('selection-tools').hidden = !editMode || !selected;
-  const item = book.items.find(i=>i.id===selected);
-  const photo = item?.type === 'image' ? item : null;
   updateBoldButton();
-  $('set-cover').hidden = !photo;
-  $('set-cover').disabled = photo?.id === coverOf(book)?.id;
   board.querySelector('.empty-board').hidden = book.items.length > 0;
   $('save-state').textContent = status(id);
   $('save-state').classList.toggle('error',status(id).includes('失败'));
@@ -73,7 +69,6 @@ function select(key) {
 }
 function render() {
   world.replaceChildren();
-  const cover = coverOf(book);
   for (const [blob,url] of urls) {
     if (!book.items.some(i=>i.blob===blob)) {URL.revokeObjectURL(url); urls.delete(blob);}
   }
@@ -96,7 +91,6 @@ function render() {
       grip.setAttribute('aria-hidden','true');
       el.append(grip);
     }
-    if (item===cover) el.classList.add('cover');
     world.append(el);
   }
   select(book.items.some(i=>i.id===selected) ? selected : null); transform();
@@ -129,14 +123,6 @@ $('book-mode').onclick = () => {
   endEdit(); finishGesture();
   setEditMode(!editMode);
   select(null);
-};
-$('set-cover').onclick = () => {
-  if (!editMode || !selected) return;
-  remember(id,book);
-  for (const item of book.items) {
-    if (item.type==='image') item.cover = item.id===selected;
-  }
-  render(); commit();
 };
 function endEdit() { if (editing) editing.blur(); }
 function edit(el,item,created=false) {
@@ -301,8 +287,6 @@ function changeSelected(action) {
   if (!editMode) return;
   const n=book.items.findIndex(i=>i.id===selected); if(n<0)return;
   remember(id,book);
-  const cover = coverOf(book);
-  if (cover) cover.cover = true;
   const [item]=book.items.splice(n,1);
   if(action==='front')book.items.push(item);
   else if(action==='back')book.items.unshift(item);
