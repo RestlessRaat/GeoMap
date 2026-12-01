@@ -1,4 +1,4 @@
-import {library, initialize, exportZip,readZip,replaceLibrary,categories,bookKey,coverOf,changeCategories} from './library.js';
+import {library, initialize, exportZip,readZip,replaceLibrary,categories,bookKey,changeCategories} from './library.js';
 import {showBook,hideBook,resetHistory} from './board.js';
 const $=id=>document.getElementById(id);
 const icons={
@@ -21,7 +21,7 @@ const regions={'Asia':'亚洲','Europe':'欧洲','Africa':'非洲','North Americ
 Object.entries(regions).forEach(([val,label])=>$('region').add(new Option(label,val)));
 let features,byId,map,selected=null,notesOnly=false,ordered,labels,homeZoom,hasNotes=new Set();
 const layers=new Map(),thumbs=new Map();
-let category = 'pole', capitalPoints = [];
+let category = 'pole';
 const italyMicrostates = new Set(['VAT','SMR']);
 const visibleCountry = id => category !== 'bollard' || !italyMicrostates.has(id);
 const bollardCountries = [
@@ -190,7 +190,6 @@ function closeCountry() {
   $('map-context').textContent='浏览地图';drawList();drawLabels();
 }
 function initMap(capitals,australiaBoundaries) {
-  capitalPoints = capitals.map(([, ,lat,lng])=>[lat,lng]);
   map=L.map('map',{zoomControl:false,zoomSnap:.05,zoomDelta:.75,minZoom:0,maxZoom:14,zoomAnimation:false,
     maxBounds:[[-85,-230],[85,230]],maxBoundsViscosity:.85,attributionControl:true});
   map.attributionControl.setPrefix(false); map.attributionControl.addAttribution('Natural Earth · 国界数据');
@@ -270,59 +269,14 @@ function initMap(capitals,australiaBoundaries) {
   drawLabels();
 }
 let frame=0;
-const previews = new WeakMap();
-function previewImage(blob) {
-  if (!previews.has(blob)) previews.set(blob,makePreview(blob));
-  return previews.get(blob);
-}
-async function makePreview(blob) {
-  const image = new Image(), url = URL.createObjectURL(blob);
-  try {
-    image.src = url; await image.decode();
-    const scale = Math.min(1,144/image.naturalWidth,96/image.naturalHeight);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
-    canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
-    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-    return canvas.toDataURL('image/png');
-  } catch { return ''; }
-  finally { URL.revokeObjectURL(url); }
-}
 function scheduleLabels(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;drawLabels();});}
 function drawLabels() {
   if(!labels)return;
   const candidates=[],fragment=document.createDocumentFragment(),used=[];
   const size=map.getSize(),z=map.getZoom();
-  const overlaps = (a,b) => a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
-  const capitals = capitalPoints.map(point=>{
-    const {x,y}=map.latLngToContainerPoint(point);
-    return {x:x-6,y:y-6,w:12,h:12};
-  });
-  const photoCountries = [...hasNotes].sort((a,b)=>Number(b===selected)-Number(a===selected)||a.localeCompare(b));
-  const pictured = new Set();
-  for (const id of photoCountries) {
-    if (!visibleCountry(id)) continue;
-    const image=coverOf(library.get(bookKey(category,id)));
-    if (!image) continue;
-    const feature=byId.get(id), p=feature.properties;
-    const {x,y}=map.latLngToContainerPoint(p.label);
-    const positions=[{x:x-36,y:y-77},{x:x-36,y:y+8}];
-    const box=positions.map(pos=>({...pos,w:72,h:68})).find(r=>
-      r.x>=0 && r.y>=0 && r.x+r.w<=size.x && r.y+r.h<=size.y &&
-      !used.some(b=>overlaps(r,b)) && !capitals.some(b=>overlaps(r,b)));
-    if (!box) continue;
-    used.push(box); pictured.add(id);
-    const card=document.createElement('button'), img=new Image(), caption=document.createElement('span');
-    card.className='map-photo'; card.style.left=box.x+'px';card.style.top=box.y+'px';
-    card.dataset.country=id; caption.textContent=p.name; img.alt='';
-    card.append(img,caption); fragment.append(card);
-    previewImage(image.blob).then(src=>{if(src)img.src=src;});
-    L.DomEvent.disableClickPropagation(card);
-    card.onclick=()=>openCountry(feature);
-  }
   for(const f of features.features){
     const p=f.properties, pt=map.latLngToContainerPoint(p.label);
-    if (!visibleCountry(p.id) || pictured.has(p.id)) continue;
+    if (!visibleCountry(p.id)) continue;
     if(pt.x<0||pt.y<0||pt.x>size.x||pt.y>size.y)continue;
     if(p.id!==selected && p.rank>Math.max(1,Math.floor(z*1.65)-1))continue;
     candidates.push({p,pt});

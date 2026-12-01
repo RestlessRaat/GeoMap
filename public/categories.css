@@ -12,33 +12,6 @@
   background: #eff5e7;
   color: #234737;
 }
-.map-labels .map-photo {
-  position: absolute;
-  display: grid;
-  grid-template-rows: 44px 18px;
-  width: 72px;
-  height: 68px;
-  padding: 2px;
-  pointer-events: auto;
-  background: #fbfcf5;
-  border: 1px solid #8ba48c;
-  border-radius: 5px;
-  box-shadow: 0 1px 4px #26463440;
-  color: #254635;
-}
-.map-photo img { width: 100%; height: 100%; object-fit: contain; }
-.map-photo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-.photo.cover::before {
-  content: '地图代表图';
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: #254e3c;
-  color: white;
-  padding: 1px 5px;
-  font-size: 11px;
-  pointer-events: none;
-}
 @media(max-width:640px) {
   .type-picker span { display: none; }
   .type-picker select { max-width: 82px; padding: 4px; font-size: 13px; }
